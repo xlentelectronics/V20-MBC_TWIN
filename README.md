@@ -23,9 +23,9 @@ The screens for all versions are designed for Tera Term with terminal settings o
 The panels use different heading colors to distinguish the active panel from the inactive one. The file lists use a blue background with bold white text, and the selected file name is shown in inverse video. The interface uses ANSI/VT escape sequences for colors and highlighting.
 
 <p align="center">
-<img src="TWINV20/Images/TWINV20_MAIN.jpg" width="385" />
-<img src="TWINC22/Images/TWINC22_MAIN.jpg" width="385" />
-<img src="TWINDOS/Images/TWINDOS_MAIN.jpg" width="385" />
+<img src="TWINV20/Images/TWINV20_MAIN.jpg" width="300" />
+<img src="TWINC22/Images/TWINC22_MAIN.jpg" width="300" />
+<img src="TWINDOS/Images/TWINDOS_MAIN.jpg" width="300" />
 </p>
 
 ## Keyboard commands
