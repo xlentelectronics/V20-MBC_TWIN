@@ -86,9 +86,9 @@ The viewer is intended for text files. Non-printing control characters may appea
 When you type `H`, the Help screen will open. On the Help screen, the various switches and commands are explained.
 
 <p align="center">
-<img src="TWINV20/Images/TWINV20_HELP.jpg" width="355" />
-<img src="TWINC22/Images/TWINC22_HELP.jpg" width="348" />
-<img src="TWINDOS/Images/TWINDOS_HELP.jpg" width="348" />
+<img src="TWINV20/Images/TWINV20_HELP.jpg" width="335" />
+<img src="TWINC22/Images/TWINC22_HELP.jpg" width="328" />
+<img src="TWINDOS/Images/TWINDOS_HELP.jpg" width="328" />
 </p>
 
 ## Requirements
