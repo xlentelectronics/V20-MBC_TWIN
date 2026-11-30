@@ -58,9 +58,9 @@ Their behavior therefore depends on the terminal sending the expected cursor-key
 At startup, you can use the `/S` (or `/s`) switch (`TWINV20.CMD /S`, `TWINC22.COM /S`, or `TWINDOS.COM /S`) to enter the terminal columns and rows. By default, the setting is 90 x 40.
 
 <p align="center">
-<img src="TWINV20/Images/TWINV20_START.jpg" width="350" />
-<img src="TWINC22/Images/TWINC22_START.jpg" width="350" />
-<img src="TWINDOS/Images/TWINDOS_START.jpg" width="350" />
+<img src="TWINV20/Images/TWINV20_START.jpg" width="300" />
+<img src="TWINC22/Images/TWINC22_START.jpg" width="300" />
+<img src="TWINDOS/Images/TWINDOS_START.jpg" width="300" />
 </p>
 
 ## File lists
