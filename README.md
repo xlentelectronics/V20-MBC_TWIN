@@ -60,7 +60,7 @@ At startup, you can use the `/S` (or `/s`) switch (`TWINV20.CMD /S`, `TWINC22.CO
 <p align="center">
 <img src="TWINV20/Images/TWINV20_START.jpg" width="375" />
 <img src="TWINC22/Images/TWINC22_START.jpg" width="375" />
-<img src="TWINDOS/Images/TWINDOS_START.jpg" width="375" />
+<img src="TWINDOS/Images/TWINDOS_STAT.jpg" width="375" />
 </p>
 
 ## File lists
