@@ -21,6 +21,11 @@ program TWINC22;
   - Added H Help procedure in dedicated window
   - Removed /O option (file dates not supported in CP/M 2.2)
   - Updated startup banner and help screen to v2.1 / Running 8080 mode
+  
+  Version v2.1 (December 2026):
+  - Solved bug in startup color
+  - Left / Right arrows keys to switch panel
+  - Header in panels drawn once
 *)
 
 const
@@ -81,8 +86,6 @@ external procedure ReadKbd(var ch: char);
 external procedure LoadDirectory(P: integer);
 external procedure ShowBanner;
 external procedure SetupScreen;
-external procedure DrawHdr(P: integer);
-external procedure DrawPanel(P: integer);
 external procedure DrawScreen;
 external procedure DrawFileRow(P, N: integer);
 external procedure MoveSelection(P, Direction: integer);
@@ -93,6 +96,11 @@ external procedure DeleteSelected;
 external procedure ShowSelected;
 external procedure RenameSelected;
 external procedure ShowHelp;
+
+external procedure DrawHdr(P: integer);
+external procedure DrawList(P: integer);
+external procedure DrawPanel(P: integer);
+
 
 function BDOS(func: integer; parm: integer): integer;
 begin
@@ -143,13 +151,15 @@ begin
   StatusText := 'Loading drive A...';
   DrawScreen;
   LoadDirectory(1);
-  DrawPanel(1);
+  DrawHdr(1);
+  DrawList(1);
 
   SetStatus('Loading drive B...');
   LoadDirectory(2);
-  DrawPanel(2);
+  DrawHdr(2);
+  DrawList(2);
 
-  SetStatus('Arrow keys Up/Down move selection');
+  SetStatus('Arrow keys: Up/Down select, Left/Right switch panel');
 
 
   repeat
@@ -166,30 +176,31 @@ begin
         MoveSelection(Active, -1)
       else if Key3 = 'B' then
         MoveSelection(Active, 1)
-    end
-    else if Key = chr(9) then
-    begin
-      if Active = 1 then
+      else if (Key3 = 'C') and (Active <> 2) then
       begin
         Active := 2;
         if FileCount[1] > 0 then
           DrawFileRow(1, Selected[1]);
         if FileCount[2] > 0 then
-          DrawFileRow(2, Selected[2])
+          DrawFileRow(2, Selected[2]);
+        DrawHdr(1);
+        DrawHdr(2);
+        SetStatus('')
       end
-      else
+      else if (Key3 = 'D') and (Active <> 1) then
       begin
         Active := 1;
         if FileCount[2] > 0 then
           DrawFileRow(2, Selected[2]);
         if FileCount[1] > 0 then
-          DrawFileRow(1, Selected[1])
-      end;
-      DrawHdr(1);
-      DrawHdr(2);
-      SetStatus('')
+          DrawFileRow(1, Selected[1]);
+        DrawHdr(1);
+        DrawHdr(2);
+        SetStatus('')
+      end
     end
     else if (Key = 'l') or (Key = 'L') then
+
       ChangeDrive(Active)
     else if (Key = 'c') or (Key = 'C') then
       CopySelected
@@ -214,7 +225,8 @@ begin
   until Quit;
 
   Dummy := BDOS(26, 128);
-  write(ESC, '[0m');
-  NormVideo;
+  write(ESC, '[0;37;40m');
+{  NormVideo;
+}
   ClrScr
 end.

@@ -27,9 +27,14 @@ program TWIN;
   - /O or /o to show date is not supported in CP/m-86 1.1. 
     A statusline messages is displayed when /O or /o is used
 	
-  Version 2.1 :
+  Version 2.1 (November 2026) :
   - Removed /O or /o option. cannot be used in CP/M-86 v1.1.
   - Added Running 8086 in Startup and Help screen  
+  
+  Version 2.2 (December 2026) :
+  - Solved Startup color bug
+  - Left / Right arrows to switch panels (replacing TAB)
+  - Header in panels drawn once
 	
  }
 
@@ -137,8 +142,9 @@ end;
 
 procedure ShowBanner;
 begin
-  Write(ESC, '[0m');
-  NormVideo;
+  Write(ESC, '[0;37;40m');
+{  NormVideo;
+}
   ClrScr;
   WriteLn;
   WriteLn('----- *** TWIN - File Manager *** -----');
@@ -149,7 +155,7 @@ begin
   WriteLn('|          Running 8086 mode          |');
   WriteLn('|                                     |');
   WriteLn('|        by X-Lent Electronics        |');
-  WriteLn('|            Version v2.1             |');
+  WriteLn('|            Version v2.2             |');
   WriteLn('|                                     |');  	
   WriteLn('---------------------------------------');
   WriteLn;
@@ -428,7 +434,6 @@ begin
   Write(ESC, '[0m', ESC, '[37;44m');
 end;
 
-
 procedure DrawPanelFiles(P: Integer);
 var
   X, Y, N, K: Integer;
@@ -472,7 +477,7 @@ begin
     X := PanelWidth + 1;
   Write(ESC, '[0m', ESC, '[37;44m');
   if P = 1 then
-    DrawBorderLine(X, 1, ' TWIN v2.1 ')
+    DrawBorderLine(X, 1, ' TWIN v2.2 ')
   else
     DrawBorderLine(X, 1, ' V20-MBC CP/M-86 ');
   for Y := 2 to ScreenRows - 3 do
@@ -550,23 +555,20 @@ begin
 end;
 
 procedure DrawCommandLine;
-var
-  K, VisibleLen: Integer;
 begin
   AnsiGotoXY(1, ScreenRows);
   Write(ESC, '[0;30;47m');
-  Write('Arrows Move | ');
-  Write(ESC, '[1;4m', 'TAB', ESC, '[0;30;47m', ' Panel | ');
+  Write(ESC, '[1;4m', 'U', ESC, '[0;30;47m', 'p/');
+  Write(ESC, '[1;4m', 'D', ESC, '[0;30;47m', 'n Select | ');
+  Write(ESC, '[1;4m', 'L', ESC, '[0;30;47m', 't/');
+  Write(ESC, '[1;4m', 'R', ESC, '[0;30;47m', 't Panel | ');
   Write(ESC, '[1;4m', 'C', ESC, '[0;30;47m', 'opy | ');
   Write(ESC, '[1;4m', 'D', ESC, '[0;30;47m', 'el | ');
-  Write(ESC, '[1;4m', 'R', ESC, '[0;30;47m', 'ename | ');
+  Write(ESC, '[1;4m', 'R', ESC, '[0;30;47m', 'en | ');
   Write(ESC, '[1;4m', 'S', ESC, '[0;30;47m', 'how | ');
   Write(ESC, '[1;4m', 'L', ESC, '[0;30;47m', 'og Drive | ');
   Write(ESC, '[1;4m', 'H', ESC, '[0;30;47m', 'elp | ');
   Write(ESC, '[1;4m', 'Q', ESC, '[0;30;47m', 'uit');
-  {VisibleLen := 78;
-  for K := VisibleLen + 1 to ScreenCols - 1 do
-    Write(' ');}
   ClrEol;
   Write(ESC, '[0m', ESC, '[37;40m');
 end;
@@ -659,6 +661,24 @@ begin
   ClrEol;
 end;
 
+procedure SwitchPanel(NewActive: Integer);
+var
+  OldActive: Integer;
+begin
+  if Active <> NewActive then
+  begin
+    OldActive := Active;
+    Active := NewActive;
+    if FileCount[OldActive] > 0 then
+      DrawFileRow(OldActive, Selected[OldActive]);
+    if FileCount[Active] > 0 then
+      DrawFileRow(Active, Selected[Active]);
+    DrawPanelHeader(1);
+    DrawPanelHeader(2);
+    SetStatus('');
+  end;
+end;
+
 procedure ChangeDrive(P: Integer);
 var
   Ch: Char;
@@ -695,7 +715,6 @@ var
   Buffer: array[0..1023] of Byte;
   Ch: Char;
   SourceOpen, DestOpen, Proceed, CopyOK: Boolean;
-
 begin
   SourceOpen := False;
   DestOpen := False;
@@ -837,7 +856,6 @@ begin
   SetStatus(StatusText);
 end;
 
-
 procedure DeleteSelected;
 var
   P, OldIndex, Err: Integer;
@@ -890,7 +908,6 @@ begin
   end;
 end;
 
-
 procedure DrawViewerPage(Name: FileName);
 begin
   ClrScr;
@@ -938,7 +955,6 @@ var
   ViewFile: file;
   ViewBuffer: array[0..127] of Byte;
   StopView, ReadError, LastCR, EOFSeen, FirstBlock: Boolean;
-
 begin
   if FileCount[Active] = 0 then
     StatusText := 'No file selected in active panel.'
@@ -1056,7 +1072,7 @@ begin
             Read(Kbd, Key);
             Write(ESC, '[0m', ESC, '[37;40m');
           end;
-		  if StatusText <> 'COM, CMD or tokenized files cannot be displayed.' then
+          if StatusText <> 'COM, CMD or tokenized files cannot be displayed.' then
             StatusText := 'View finished.';
         end;
       end;
@@ -1201,7 +1217,6 @@ begin
   end;
 end;
 
-
 procedure ShowHelp;
 begin
   Write(ESC, '[0m');
@@ -1217,23 +1232,23 @@ begin
   WriteLn('                   Running 8086 mode');
   WriteLn;
   WriteLn('                 by X-Lent Electronics');
-  WriteLn('                      Version v2.1');
+  WriteLn('                      Version v2.2');
   WriteLn;
   WriteLn(ESC, '[1m','Command line options:', ESC, '[0m');
-  WriteLn('  /S           Terminal setup: choose Columns (80..132)');
-  WriteLn('               and Rows (15..60). Default is 90x40.');
+  WriteLn('  /S            Terminal setup: choose Columns (80..132)');
+  WriteLn('                and Rows (15..60). Default is 90x40.');
   WriteLn;
   WriteLn(ESC, '[1m','Navigation & Commands:', ESC, '[0m');
-  WriteLn('  Arrows Move  Up / Down arrows move file selection bar');
-  WriteLn('  TAB          Switch active panel (Left / Right)');
-  WriteLn('  C            Copy selected file to the other panel');
-  WriteLn('  D            Delete selected file');
-  WriteLn('  R            Rename selected file (8.3 format)');
-  WriteLn('  S            Show contents of Text or ASCII files');
-  WriteLn('               COM, CMD or tokenized files not supported');
-  WriteLn('  L            Log / Change drive (A-P) for active panel');
-  WriteLn('  H            Show this help screen');
-  WriteLn('  Q            Quit TWINV20 and return to CP/M-86');
+  WriteLn('  Up / Down     Move file selection bar');
+  WriteLn('  Left / Right  Switch active panel (Left / Right)');
+  WriteLn('  C             Copy selected file to the other panel');
+  WriteLn('  D             Delete selected file');
+  WriteLn('  R             Rename selected file (8.3 format)');
+  WriteLn('  S             Show contents of Text or ASCII files');
+  WriteLn('                COM, CMD or tokenized files not supported');
+  WriteLn('  L             Log / Change drive (A-P) for active panel');
+  WriteLn('  H             Show this help screen');
+  WriteLn('  Q             Quit TWINV20 and return to CP/M-86');
   WriteLn;
   WriteLn('===========================================================');
   AnsiGotoXY(1, ScreenRows - 1);
@@ -1245,8 +1260,7 @@ begin
   StatusText := 'Help closed.';
 end;
 
-
-{ Main program}
+{ Main program }
 begin
   Active := 1;
   Quit := False;
@@ -1283,13 +1297,16 @@ begin
   StatusText := 'Loading drive A...';
   DrawScreen;
   LoadDirectory(1);
-  DrawPanel(1);
+  DrawPanelHeader(1);
+  DrawPanelFiles(1);
   
   SetStatus('Loading drive B...');
   LoadDirectory(2);
-  DrawPanel(2);
+  DrawPanelHeader(2);
+  DrawPanelFiles(2);
   
-  SetStatus('Arrow keys Up/Down move selection');
+  SetStatus('Arrow keys: Up/Down select, Left/Right switch panel');
+
   
   repeat
     Read(Kbd, Key);
@@ -1304,29 +1321,11 @@ begin
       if Key3 = 'A' then
         MoveSelection(Active, -1)
       else if Key3 = 'B' then
-        MoveSelection(Active, 1);
-    end
-    else if Key = #9 then
-    begin
-      if Active = 1 then
-      begin
-        Active := 2;
-        if FileCount[1] > 0 then
-          DrawFileRow(1, Selected[1]);
-        if FileCount[2] > 0 then
-          DrawFileRow(2, Selected[2]);
-      end
-      else
-      begin
-        Active := 1;
-        if FileCount[2] > 0 then
-          DrawFileRow(2, Selected[2]);
-        if FileCount[1] > 0 then
-          DrawFileRow(1, Selected[1]);
-      end;
-      DrawPanelHeader(1);
-      DrawPanelHeader(2);
-      SetStatus('');
+        MoveSelection(Active, 1)
+      else if Key3 = 'C' then
+        SwitchPanel(2)
+      else if Key3 = 'D' then
+        SwitchPanel(1);
     end
     else if (Key = 'l') or (Key = 'L') then
       ChangeDrive(Active)
@@ -1356,7 +1355,8 @@ begin
   if CPM3 then
     ParamIndex := Bdos86(45, 0, Dseg);
 
-  Write(ESC, '[0m');
-  NormVideo;
+  Write(ESC, '[0;37;40m');
+{  NormVideo;
+}  
   ClrScr;
 end.

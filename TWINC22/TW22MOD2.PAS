@@ -42,8 +42,9 @@ external procedure EnsureVisible(P: integer);
 
 procedure ShowBanner;
 begin
-  write(ESC, '[0m');
-  NormVideo;
+  write(ESC, '[0;37;40m');
+{  NormVideo;
+}
   ClrScr;
   writeln;
   writeln('----- *** TWIN - File Manager *** -----');
@@ -54,7 +55,7 @@ begin
   writeln('|          Running 8080 mode          |');
   writeln('|                                     |');
   writeln('|        by X-Lent Electronics        |');
-  writeln('|            Version v2.0             |');
+  writeln('|            Version v2.1             |');
   writeln('|                                     |');
   writeln('---------------------------------------');
   writeln
@@ -211,7 +212,7 @@ begin
     X := PanelWidth + 1;
   write(ESC, '[0m', ESC, '[37;44m');
   if P = 1 then
-    DrawBorderLine(X, 1, ' TWIN v2.0 ')
+    DrawBorderLine(X, 1, ' TWIN v2.1 ')
   else
     DrawBorderLine(X, 1, ' V20-MBC CP/M 2.2 ');
   for Y := 2 to ScreenRows - 3 do
@@ -247,11 +248,13 @@ procedure DrawCommandLine;
 begin
   AnsiGotoXY(1, ScreenRows);
   write(ESC, '[0;30;47m');
-  write('Arrows Move | ');
-  write(ESC, '[1;4m', 'TAB', ESC, '[0;30;47m', ' Panel | ');
+  write(ESC, '[1;4m', 'U', ESC, '[0;30;47m', 'p/');
+  write(ESC, '[1;4m', 'D', ESC, '[0;30;47m', 'n Select | ');
+  write(ESC, '[1;4m', 'L', ESC, '[0;30;47m', 't/');
+  write(ESC, '[1;4m', 'R', ESC, '[0;30;47m', 't Panel | ');
   write(ESC, '[1;4m', 'C', ESC, '[0;30;47m', 'opy | ');
   write(ESC, '[1;4m', 'D', ESC, '[0;30;47m', 'el | ');
-  write(ESC, '[1;4m', 'R', ESC, '[0;30;47m', 'ename | ');
+  write(ESC, '[1;4m', 'R', ESC, '[0;30;47m', 'en | ');
   write(ESC, '[1;4m', 'S', ESC, '[0;30;47m', 'how | ');
   write(ESC, '[1;4m', 'L', ESC, '[0;30;47m', 'og Drive | ');
   write(ESC, '[1;4m', 'H', ESC, '[0;30;47m', 'elp | ');
